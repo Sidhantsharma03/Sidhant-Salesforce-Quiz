@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesforce Sidhant — Apex Quiz Pro</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Poppins', sans-serif; background: #F3F2EE; }
+  :root { --radius: 14px; }
+  #app { padding: 0 0 2rem; max-width: 680px; margin: 0 auto; }
+  .header { background: linear-gradient(135deg, #032D60 0%, #00A1E0 100%); padding: 1.5rem 1.5rem 2.5rem; position: relative; overflow: hidden; }
+  .header::after { content: ''; position: absolute; right: -40px; top: -40px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,0.07); }
+  .logo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .logo-cloud { width: 44px; height: 44px; background: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .brand { font-size: 22px; font-weight: 700; color: #fff; }
+  .sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+  .badge-row { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .hbadge { font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 10px; background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 14px 14px 0; scrollbar-width: none; background: #F3F2EE; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid #ddd; background: #fff; color: #666; transition: all 0.2s; }
+  .tab.active { background: #032D60; color: #fff; border-color: #032D60; }
+  .tab:hover:not(.active) { border-color: #00A1E0; color: #00A1E0; }
+  .content { padding: 14px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .section-label { font-size: 11px; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: 0.8px; margin: 4px 0 12px; }
+  .trigger-card { background: #fff; border: 0.5px solid #e0e0e0; border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+  .trigger-header { padding: 14px 16px; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .trigger-badge { font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-before { background: #FFF1E0; color: #A56403; }
+  .badge-after  { background: #E8F7EF; color: #2E844A; }
+  .badge-batch  { background: #EAE4F8; color: #5833C6; }
+  .badge-async  { background: #FDE8F0; color: #A0143E; }
+  .trigger-title { font-size: 14px; font-weight: 600; color: #111; flex: 1; }
+  .trigger-obj { font-size: 11px; color: #666; background: #f5f5f5; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+  .chevron { font-size: 12px; color: #999; transition: transform 0.25s; }
+  .trigger-card.open .chevron { transform: rotate(90deg); }
+  .trigger-body { display: none; padding: 0 16px 16px; }
+  .trigger-card.open .trigger-body { display: block; }
+  .code-block { background: #032D60; color: #E8F1FF; font-family: 'Fira Code', monospace; font-size: 11.5px; line-height: 1.7; padding: 14px; border-radius: 10px; overflow-x: auto; margin-bottom: 12px; white-space: pre; }
+  .kw  { color: #F9C74F; }
+  .cls { color: #90E0EF; }
+  .str { color: #95D5B2; }
+  .cmt { color: #8F9BB3; font-style: italic; }
+  .num { color: #FFB3C6; }
+  .bug { background: rgba(255,80,80,0.1); border-left: 3px solid #FF6B6B; padding: 9px 12px; border-radius: 0 8px 8px 0; font-size: 12.5px; margin-bottom: 8px; }
+  .bug-label { font-size: 10px; font-weight: 700; color: #BA0517; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+  .info-box { background: #E8F4FC; border-left: 3px solid #00A1E0; padding: 9px 12px; border-radius: 0 8px 8px 0; font-size: 12.5px; color: #032D60; line-height: 1.6; margin-top: 8px; }
+  code { font-family: 'Fira Code', monospace; background: #f0f0f0; padding: 1px 5px; border-radius: 4px; font-size: 11px; color: #111; }
+  /* QUIZ */
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filter-chip { font-size: 11px; font-weight: 500; padding: 5px 12px; border-radius: 16px; cursor: pointer; border: 1px solid #ddd; background: #fff; color: #666; transition: all 0.18s; }
+  .filter-chip.on { background: #032D60; color: #fff; border-color: #032D60; }
+  .quiz-meta { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .quiz-counter { font-size: 12px; font-weight: 600; color: #032D60; }
+  .quiz-score-live { font-size: 12px; color: #2E844A; font-weight: 600; }
+  .quiz-progress { display: flex; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; }
+  .quiz-dot { height: 4px; flex: 1; min-width: 6px; border-radius: 2px; background: #e0e0e0; transition: background 0.3s; }
+  .quiz-dot.done-c { background: #2E844A; }
+  .quiz-dot.done-w { background: #BA0517; }
+  .quiz-dot.current { background: #032D60; }
+  .quiz-card { background: #fff; border: 0.5px solid #e0e0e0; border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .quiz-q { font-size: 14px; font-weight: 500; color: #111; margin-bottom: 14px; line-height: 1.55; }
+  .quiz-tag   { display: inline-block; font-size: 10px; font-weight: 600; color: #00A1E0; background: #E8F4FC; padding: 2px 8px; border-radius: 6px; margin-bottom: 8px; margin-right: 4px; }
+  .quiz-level { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; margin-bottom: 8px; }
+  .level-basic  { background: #E8F7EF; color: #2E844A; }
+  .level-mid    { background: #FFF1E0; color: #A56403; }
+  .level-senior { background: #FDE8F0; color: #A0143E; }
+  .option-btn { display: block; width: 100%; text-align: left; padding: 10px 14px; border-radius: 10px; border: 1px solid #ddd; background: #fff; font-size: 13px; font-family: 'Poppins', sans-serif; color: #111; cursor: pointer; margin-bottom: 8px; transition: all 0.18s; }
+  .option-btn:hover:not(:disabled) { border-color: #00A1E0; background: #E8F4FC; }
+  .option-btn.correct { background: #E8F7EF; border-color: #2E844A; color: #2E844A; font-weight: 500; }
+  .option-btn.wrong   { background: #FEEEF0; border-color: #BA0517; color: #BA0517; }
+  .option-btn:disabled { cursor: default; }
+  .explanation { background: #f5f5f5; border-radius: 10px; padding: 12px; font-size: 12.5px; color: #444; line-height: 1.6; margin-top: 4px; display: none; border-left: 3px solid #00A1E0; }
+  .explanation.show { display: block; }
+  .next-btn { background: #032D60; color: #fff; border: none; padding: 10px 24px; border-radius: 10px; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 10px; display: none; transition: background 0.2s; }
+  .next-btn.show { display: inline-block; }
+  .next-btn:hover { background: #00A1E0; }
+  .score-card { background: linear-gradient(135deg, #032D60, #00A1E0); border-radius: var(--radius); padding: 28px; text-align: center; color: #fff; }
+  .score-num { font-size: 52px; font-weight: 700; }
+  .score-label { font-size: 15px; opacity: 0.8; margin-bottom: 12px; }
+  .score-breakdown { display: flex; gap: 12px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .score-stat { background: rgba(255,255,255,0.15); border-radius: 10px; padding: 8px 16px; font-size: 13px; }
+  .score-msg { font-size: 14px; opacity: 0.9; margin-bottom: 20px; line-height: 1.5; }
+  .retry-btn { background: #fff; color: #032D60; border: none; padding: 10px 28px; border-radius: 10px; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+  /* CHEATSHEET */
+  .cheat-card { background: #fff; border: 0.5px solid #e0e0e0; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
+  .cheat-title { font-size: 12px; font-weight: 700; color: #00A1E0; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+  .cheat-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 5px 0; border-bottom: 0.5px solid #f0f0f0; font-size: 12.5px; }
+  .cheat-row:last-child { border-bottom: none; }
+  .cheat-key { color: #555; flex-shrink: 0; width: 48%; }
+  .cheat-val { color: #111; font-weight: 500; text-align: right; font-size: 12px; }
+  .chip { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 5px; font-weight: 600; margin: 1px; }
+  .chip-b  { background: #FFF1E0; color: #A56403; }
+  .chip-a  { background: #E8F7EF; color: #2E844A; }
+  .chip-bt { background: #EAE4F8; color: #5833C6; }
+  .chip-as { background: #FDE8F0; color: #A0143E; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-row">
+      <div class="logo-cloud">☁️</div>
+      <div>
+        <div class="brand">Salesforce Sidhant</div>
+        <div class="sub">Apex — Triggers · Batch · Async · Quiz Pro</div>
+      </div>
+    </div>
+    <div class="badge-row">
+      <span class="hbadge">📋 12 Scenarios</span>
+      <span class="hbadge">🧠 35 Questions</span>
+      <span class="hbadge">⚙️ Batch Apex</span>
+      <span class="hbadge">⚡ @future &amp; Queueable</span>
+      <span class="hbadge">🔴 10+ YOE Level</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('triggers')">📋 Triggers</div>
+    <div class="tab" onclick="switchTab('batch')">⚙️ Batch</div>
+    <div class="tab" onclick="switchTab('async')">⚡ Async</div>
+    <div class="tab" onclick="switchTab('quiz')">🧠 Quiz</div>
+    <div class="tab" onclick="switchTab('cheat')">📌 Cheat Sheet</div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== TRIGGERS TAB ===== -->
+    <div id="section-triggers" class="section active">
+      <div class="section-label">Apex Trigger Scenarios</div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-before">Before</span>
+          <span class="trigger-title">Case Trigger — Set Status &amp; Priority</span>
+          <span class="trigger-obj">Case</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">trigger</span> CaseTrigger <span class="kw">on</span> <span class="cls">Case</span> (before insert) {
+  <span class="kw">if</span>(Trigger.isBefore &amp;&amp; Trigger.isInsert)
+    CaseHelper.caseMethod(Trigger.<span class="kw">new</span>);
+}
+<span class="kw">public class</span> <span class="cls">CaseHelper</span> {
+  <span class="kw">public static void</span> caseMethod(<span class="cls">List</span>&lt;<span class="cls">Case</span>&gt; cList){
+    <span class="kw">for</span>(<span class="cls">Case</span> c : cList){
+      <span class="kw">if</span>(c.origin =+ <span class="str">'Email'</span>){ <span class="cmt">// ⚠️ BUG: =+ should be ==</span>
+        c.Status = <span class="str">'New'</span>; c.Priority = <span class="str">'Medium'</span>;
+      }
+    }
+  }
+}</div>
+          <div class="bug"><div class="bug-label">🐛 Bug</div><code>c.origin =+ 'Email'</code> — invalid operator. Use <code>==</code> for comparison.</div>
+          <div class="info-box">Before Insert → sets Status &amp; Priority. No DML needed — before context modifies records in memory.</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-before">Before</span>
+          <span class="trigger-title">Lead Trigger — Rating by LeadSource</span>
+          <span class="trigger-obj">Lead</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">trigger</span> LeadTrigger <span class="kw">on</span> <span class="cls">Lead</span> (before insert) {
+  LeadHelper.leadMethod(Trigger.<span class="kw">new</span>);
+}
+<span class="kw">public class</span> <span class="cls">LeadHelper</span> {
+  <span class="kw">public static void</span> leadMethod(<span class="cls">List</span>&lt;<span class="cls">Lead</span>&gt; leadList){
+    <span class="kw">for</span>(<span class="cls">Lead</span> l : leadList){
+      l.Rating = (l.LeadSource == <span class="str">'Web'</span>) ? <span class="str">'Cold'</span> : <span class="str">'Hot'</span>;
+    }
+  }
+}</div>
+          <div class="info-box">Web → Cold, all others → Hot. Clean, no bugs. Good ternary operator usage.</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-after">After</span>
+          <span class="trigger-title">Account Trigger — Create N Contacts per Account</span>
+          <span class="trigger-obj">Account</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">trigger</span> AccountTrigger <span class="kw">on</span> <span class="cls">Account</span> (after insert) {
+  AccountHelper.accountMethod(Trigger.<span class="kw">new</span>);
+}
+<span class="kw">public class</span> <span class="cls">AccountHelper</span> {
+  <span class="kw">public static void</span> accountMethod(<span class="cls">List</span>&lt;<span class="cls">Account</span>&gt; accList){
+    <span class="cls">List</span>&lt;<span class="cls">Contact</span>&gt; conList = <span class="kw">new</span> <span class="cls">List</span>&lt;<span class="cls">Contact</span>&gt;();
+    <span class="kw">for</span>(<span class="cls">Account</span> acc : accList){
+      <span class="cls">Integer</span> count = <span class="cls">Integer</span>.valueOf(acc.Number_Of_Account__c);
+      <span class="kw">for</span>(<span class="cls">Integer</span> i=<span class="num">0</span>; i&lt;count; i++){
+        conList.add(<span class="kw">new</span> <span class="cls">Contact</span>(
+          FirstName=<span class="str">'Contact'</span>, LastName=<span class="str">'Number'</span>+i, AccountId=acc.Id
+        ));
+      }
+    }
+    <span class="kw">if</span>(!conList.isEmpty()) insert conList;
+  }
+}</div>
+          <div class="info-box">After Insert → acc.Id available ✅. Nested loop, bulk-safe single DML outside loop.</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-after">After</span>
+          <span class="trigger-title">Opportunity Trigger — Prevent Recursion (Senior Pattern)</span>
+          <span class="trigger-obj">Opportunity</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">trigger</span> OpportunityTrigger <span class="kw">on</span> <span class="cls">Opportunity</span> (after update) {
+  <span class="kw">if</span>(TriggerHelper.hasRun) <span class="kw">return</span>;
+  TriggerHelper.hasRun = <span class="kw">true</span>;
+  OpportunityHandler.onAfterUpdate(Trigger.newMap, Trigger.oldMap);
+}
+<span class="kw">public class</span> <span class="cls">TriggerHelper</span> {
+  <span class="kw">public static</span> <span class="cls">Boolean</span> hasRun = <span class="kw">false</span>;
+}
+<span class="kw">public class</span> <span class="cls">OpportunityHandler</span> {
+  <span class="kw">public static void</span> onAfterUpdate(
+    <span class="cls">Map</span>&lt;<span class="cls">Id</span>,<span class="cls">Opportunity</span>&gt; newMap, <span class="cls">Map</span>&lt;<span class="cls">Id</span>,<span class="cls">Opportunity</span>&gt; oldMap
+  ){
+    <span class="cls">List</span>&lt;<span class="cls">Task</span>&gt; tasks = <span class="kw">new</span> <span class="cls">List</span>&lt;<span class="cls">Task</span>&gt;();
+    <span class="kw">for</span>(<span class="cls">Opportunity</span> opp : newMap.values()){
+      <span class="cls">Opportunity</span> old = oldMap.get(opp.Id);
+      <span class="kw">if</span>(opp.StageName != old.StageName &amp;&amp; opp.StageName == <span class="str">'Closed Won'</span>)
+        tasks.add(<span class="kw">new</span> <span class="cls">Task</span>(Subject=<span class="str">'Send Welcome Kit'</span>, WhatId=opp.Id,
+                          ActivityDate=<span class="cls">Date</span>.today().addDays(<span class="num">3</span>)));
+    }
+    <span class="kw">if</span>(!tasks.isEmpty()) insert tasks;
+  }
+}</div>
+          <div class="info-box">✅ Static Boolean prevents recursion. Field-change detection via newMap vs oldMap. Task created only on stage change to 'Closed Won'.</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-before">Before</span>
+          <span class="trigger-title">Contact Trigger — Prevent Duplicate Email (SOQL Bulk-Safe)</span>
+          <span class="trigger-obj">Contact</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">trigger</span> ContactTrigger <span class="kw">on</span> <span class="cls">Contact</span> (before insert, before update) {
+  ContactHandler.checkDuplicateEmail(Trigger.<span class="kw">new</span>);
+}
+<span class="kw">public class</span> <span class="cls">ContactHandler</span> {
+  <span class="kw">public static void</span> checkDuplicateEmail(<span class="cls">List</span>&lt;<span class="cls">Contact</span>&gt; conList){
+    <span class="cls">Set</span>&lt;<span class="cls">String</span>&gt; emails = <span class="kw">new</span> <span class="cls">Set</span>&lt;<span class="cls">String</span>&gt;();
+    <span class="kw">for</span>(<span class="cls">Contact</span> c : conList)
+      <span class="kw">if</span>(c.Email != <span class="kw">null</span>) emails.add(c.Email);
+
+    <span class="cls">Map</span>&lt;<span class="cls">String</span>,<span class="cls">Contact</span>&gt; existMap = <span class="kw">new</span> <span class="cls">Map</span>&lt;<span class="cls">String</span>,<span class="cls">Contact</span>&gt;();
+    <span class="kw">for</span>(<span class="cls">Contact</span> ec : [<span class="kw">SELECT</span> Id,Email <span class="kw">FROM</span> <span class="cls">Contact</span> <span class="kw">WHERE</span> Email IN :emails])
+      existMap.put(ec.Email, ec);
+
+    <span class="kw">for</span>(<span class="cls">Contact</span> c : conList)
+      <span class="kw">if</span>(existMap.containsKey(c.Email))
+        c.addError(<span class="str">'Duplicate email: '</span> + c.Email);
+  }
+}</div>
+          <div class="info-box">✅ SOQL outside loop. Set used for batch-query. addError() in before context blocks save per-record without rolling back entire transaction.</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-before">Before</span>
+          <span class="trigger-title">Account Trigger — Copy Billing to Shipping (Bugs!)</span>
+          <span class="trigger-obj">Account</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="cmt">// ❌ Buggy:</span>
+<span class="kw">if</span>(acc.CopyBillingToShipping = <span class="kw">true</span>  <span class="cmt">// Bug 1: = should be ==</span>
+  &amp;&amp; accBillingAddress != <span class="kw">null</span>      <span class="cmt">// Bug 2: missing acc. prefix</span>
+  &amp;&amp; acc.ShippingAddress == <span class="kw">null</span>)
+
+<span class="cmt">// ✅ Fixed:</span>
+<span class="kw">if</span>(acc.CopyBillingToShipping__c == <span class="kw">true</span>
+  &amp;&amp; acc.BillingStreet != <span class="kw">null</span>
+  &amp;&amp; acc.ShippingStreet == <span class="kw">null</span>){
+    acc.ShippingStreet  = acc.BillingStreet;
+    acc.ShippingCity    = acc.BillingCity;
+    acc.ShippingState   = acc.BillingState;
+    acc.ShippingCountry = acc.BillingCountry;
+}</div>
+          <div class="bug"><div class="bug-label">🐛 2 Bugs</div>1. <code>=</code> → <code>==</code> &nbsp; 2. <code>accBillingAddress</code> → <code>acc.BillingStreet</code> (Address = individual fields)</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-after">After</span>
+          <span class="trigger-title">Case Trigger — Update Parent Account Field</span>
+          <span class="trigger-obj">Case → Account</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">trigger</span> CaseTrigger <span class="kw">on</span> <span class="cls">Case</span>(after insert) {
+  CaseTriggerHandler.caseMethod(Trigger.<span class="kw">new</span>);
+}
+<span class="kw">public class</span> <span class="cls">CaseTriggerHandler</span> {
+  <span class="kw">public static void</span> caseMethod(<span class="cls">List</span>&lt;<span class="cls">Case</span>&gt; cList){
+    <span class="cls">List</span>&lt;<span class="cls">Account</span>&gt; accList = <span class="kw">new</span> <span class="cls">List</span>&lt;<span class="cls">Account</span>&gt;();
+    <span class="kw">for</span>(<span class="cls">Case</span> c : cList){
+      <span class="kw">if</span>(c.AccountId != <span class="kw">null</span>)
+        accList.add(<span class="kw">new</span> <span class="cls">Account</span>(Id=c.AccountId, LatestCaseNumber__c=c.CaseNumber));
+    }
+    <span class="kw">if</span>(!accList.isEmpty()) update accList;
+  }
+}</div>
+          <div class="info-box">Cross-object update: Case → Account. Stub object needs only Id + fields to update. Classic pattern.</div>
+        </div>
+      </div>
+
+    </div><!-- end triggers -->
+
+    <!-- ===== BATCH TAB ===== -->
+    <div id="section-batch" class="section">
+      <div class="section-label">Batch Apex — Senior Level</div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-batch">Batch</span>
+          <span class="trigger-title">Batch — Mark Inactive Accounts + Email Notification</span>
+          <span class="trigger-obj">Account</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">global class</span> <span class="cls">InactiveAccountBatch</span>
+    <span class="kw">implements</span> <span class="cls">Database.Batchable</span>&lt;<span class="cls">sObject</span>&gt; {
+
+  <span class="kw">global</span> <span class="cls">Database.QueryLocator</span> start(<span class="cls">Database.BatchableContext</span> bc){
+    <span class="kw">return</span> <span class="cls">Database</span>.getQueryLocator(
+      <span class="str">'SELECT Id, LastActivityDate, Active__c FROM Account'</span>);
+  }
+
+  <span class="kw">global void</span> execute(<span class="cls">Database.BatchableContext</span> bc, <span class="cls">List</span>&lt;<span class="cls">Account</span>&gt; scope){
+    <span class="cls">List</span>&lt;<span class="cls">Account</span>&gt; toUpdate = <span class="kw">new</span> <span class="cls">List</span>&lt;<span class="cls">Account</span>&gt;();
+    <span class="cls">Date</span> cutoff = <span class="cls">Date</span>.today().addDays(-<span class="num">365</span>);
+    <span class="kw">for</span>(<span class="cls">Account</span> acc : scope)
+      <span class="kw">if</span>(acc.LastActivityDate &lt; cutoff){ acc.Active__c = <span class="kw">false</span>; toUpdate.add(acc); }
+    <span class="kw">if</span>(!toUpdate.isEmpty()) update toUpdate;
+  }
+
+  <span class="kw">global void</span> finish(<span class="cls">Database.BatchableContext</span> bc){
+    <span class="cls">Messaging</span>.<span class="cls">SingleEmailMessage</span> m = <span class="kw">new</span> <span class="cls">Messaging</span>.<span class="cls">SingleEmailMessage</span>();
+    m.setToAddresses(<span class="kw">new</span> <span class="cls">List</span>&lt;<span class="cls">String</span>&gt;{<span class="str">'admin@org.com'</span>});
+    m.setSubject(<span class="str">'Batch Complete'</span>);
+    m.setPlainTextBody(<span class="str">'Inactive accounts updated.'</span>);
+    <span class="cls">Messaging</span>.sendEmail(<span class="kw">new</span> <span class="cls">List</span>&lt;<span class="cls">Messaging</span>.<span class="cls">SingleEmailMessage</span>&gt;{m});
+  }
+}
+<span class="cmt">// Run: Database.executeBatch(new InactiveAccountBatch(), 200);</span></div>
+          <div class="info-box">✅ start() → QueryLocator (up to 50M rows). execute() → processes 200 records per chunk. finish() → email. Test with Test.startTest() / Test.stopTest().</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-batch">Batch</span>
+          <span class="trigger-title">Batch — Track Totals with Database.Stateful</span>
+          <span class="trigger-obj">Lead</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">global class</span> <span class="cls">LeadCountBatch</span>
+    <span class="kw">implements</span> <span class="cls">Database.Batchable</span>&lt;<span class="cls">sObject</span>&gt;, <span class="cls">Database.Stateful</span> {
+
+  <span class="kw">global Integer</span> totalProcessed = <span class="num">0</span>;
+  <span class="kw">global Integer</span> totalConverted  = <span class="num">0</span>;
+
+  <span class="kw">global</span> <span class="cls">Database.QueryLocator</span> start(<span class="cls">Database.BatchableContext</span> bc){
+    <span class="kw">return</span> <span class="cls">Database</span>.getQueryLocator(<span class="str">'SELECT Id, IsConverted FROM Lead'</span>);
+  }
+
+  <span class="kw">global void</span> execute(<span class="cls">Database.BatchableContext</span> bc, <span class="cls">List</span>&lt;<span class="cls">Lead</span>&gt; leads){
+    totalProcessed += leads.size();
+    <span class="kw">for</span>(<span class="cls">Lead</span> l : leads) <span class="kw">if</span>(l.IsConverted) totalConverted++;
+  }
+
+  <span class="kw">global void</span> finish(<span class="cls">Database.BatchableContext</span> bc){
+    <span class="cls">System</span>.debug(<span class="str">'Total: '</span>+totalProcessed+<span class="str">' | Converted: '</span>+totalConverted);
+  }
+}</div>
+          <div class="info-box">✅ Without Database.Stateful, instance vars reset each execute(). With it, totalProcessed accumulates across ALL chunks.</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-batch">Batch</span>
+          <span class="trigger-title">Chained Batch — finish() Calls Next Batch</span>
+          <span class="trigger-obj">Multi-Object</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">global class</span> <span class="cls">BatchStep1</span> <span class="kw">implements</span> <span class="cls">Database.Batchable</span>&lt;<span class="cls">sObject</span>&gt; {
+  <span class="kw">global</span> <span class="cls">Database.QueryLocator</span> start(<span class="cls">Database.BatchableContext</span> bc){
+    <span class="kw">return</span> <span class="cls">Database</span>.getQueryLocator(
+      <span class="str">'SELECT Id FROM Account WHERE Type = \'Partner\''</span>);
+  }
+  <span class="kw">global void</span> execute(<span class="cls">Database.BatchableContext</span> bc, <span class="cls">List</span>&lt;<span class="cls">Account</span>&gt; scope){
+    <span class="cmt">// ... process accounts ...</span>
+  }
+  <span class="kw">global void</span> finish(<span class="cls">Database.BatchableContext</span> bc){
+    <span class="cmt">// ✅ Chain here — NOT inside execute()</span>
+    <span class="cls">Database</span>.executeBatch(<span class="kw">new</span> <span class="cls">BatchStep2</span>(), <span class="num">200</span>);
+  }
+}</div>
+          <div class="bug"><div class="bug-label">⚠️ Rule</div>Never call <code>Database.executeBatch()</code> inside <code>execute()</code> — it throws an error. Only allowed in <code>finish()</code>.</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-batch">Schedulable</span>
+          <span class="trigger-title">Schedule a Batch — Schedulable Interface</span>
+          <span class="trigger-obj">Scheduler</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">global class</span> <span class="cls">ScheduleInactiveAccounts</span> <span class="kw">implements</span> <span class="cls">Schedulable</span> {
+  <span class="kw">global void</span> execute(<span class="cls">SchedulableContext</span> sc){
+    <span class="cls">Database</span>.executeBatch(<span class="kw">new</span> <span class="cls">InactiveAccountBatch</span>(), <span class="num">200</span>);
+  }
+}
+
+<span class="cmt">// Schedule from Apex (runs daily at midnight):</span>
+<span class="cls">System</span>.schedule(
+  <span class="str">'Daily Cleanup'</span>,
+  <span class="str">'0 0 0 * * ?'</span>,  <span class="cmt">// Secs Mins Hours Day Month Weekday</span>
+  <span class="kw">new</span> <span class="cls">ScheduleInactiveAccounts</span>()
+);</div>
+          <div class="info-box">Cron: <code>0 0 0 * * ?</code> = midnight daily. You can also schedule from Setup → Apex Scheduler UI.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ASYNC TAB ===== -->
+    <div id="section-async" class="section">
+      <div class="section-label">Async Apex — @future, Queueable, Platform Events</div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-async">@future</span>
+          <span class="trigger-title">@future — HTTP Callout from Trigger</span>
+          <span class="trigger-obj">Lead → REST API</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">trigger</span> LeadTrigger <span class="kw">on</span> <span class="cls">Lead</span> (after insert) {
+  LeadCalloutHandler.sendToExternal(Trigger.newMap.keySet());
+}
+<span class="kw">public class</span> <span class="cls">LeadCalloutHandler</span> {
+  @<span class="cls">future</span>(callout=<span class="kw">true</span>)  <span class="cmt">// callout=true required for HTTP</span>
+  <span class="kw">public static void</span> sendToExternal(<span class="cls">Set</span>&lt;<span class="cls">Id</span>&gt; leadIds){
+    <span class="cls">List</span>&lt;<span class="cls">Lead</span>&gt; leads = [<span class="kw">SELECT</span> Id, Name, Email <span class="kw">FROM</span> <span class="cls">Lead</span> <span class="kw">WHERE</span> Id IN :leadIds];
+    <span class="kw">for</span>(<span class="cls">Lead</span> l : leads){
+      <span class="cls">HttpRequest</span> req = <span class="kw">new</span> <span class="cls">HttpRequest</span>();
+      req.setEndpoint(<span class="str">'https://api.example.com/leads'</span>);
+      req.setMethod(<span class="str">'POST'</span>);
+      req.setBody(<span class="cls">JSON</span>.serialize(l));
+      <span class="kw">new</span> <span class="cls">Http</span>().send(req);
+    }
+  }
+}</div>
+          <div class="bug"><div class="bug-label">⚠️ Common Mistake</div>Passing <code>List&lt;Lead&gt;</code> directly to @future is NOT allowed! Only primitives/collections of primitives. Always pass IDs and re-query.</div>
+          <div class="info-box">@future: must be static, returns void, 50 calls/transaction limit.</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-async">Queueable</span>
+          <span class="trigger-title">Queueable — sObject Params + Chaining</span>
+          <span class="trigger-obj">Contact</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="kw">public class</span> <span class="cls">UpdateContactsQueueable</span>
+    <span class="kw">implements</span> <span class="cls">Queueable</span>, <span class="cls">Database.AllowsCallouts</span> {
+
+  <span class="kw">private</span> <span class="cls">List</span>&lt;<span class="cls">Contact</span>&gt; contacts;
+  <span class="kw">public</span> UpdateContactsQueueable(<span class="cls">List</span>&lt;<span class="cls">Contact</span>&gt; cons){ <span class="kw">this</span>.contacts = cons; }
+
+  <span class="kw">public void</span> execute(<span class="cls">QueueableContext</span> ctx){
+    <span class="kw">for</span>(<span class="cls">Contact</span> c : contacts) c.Description = <span class="str">'Processed'</span>;
+    update contacts;
+    <span class="cmt">// Chain next job:</span>
+    <span class="kw">if</span>(!<span class="cls">Test</span>.isRunningTest())
+      <span class="cls">System</span>.enqueueJob(<span class="kw">new</span> <span class="cls">NotifyQueueable</span>(contacts));
+  }
+}
+<span class="cmt">// Enqueue from trigger:</span>
+<span class="cls">System</span>.enqueueJob(<span class="kw">new</span> <span class="cls">UpdateContactsQueueable</span>(conList));</div>
+          <div class="info-box">Queueable advantages: sObject params ✅, chaining ✅, monitorable via AsyncApexJob ✅, callouts via Database.AllowsCallouts ✅.</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-async">Events</span>
+          <span class="trigger-title">Platform Events — Publish &amp; Subscribe</span>
+          <span class="trigger-obj">Platform Event</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="cmt">// 1. PUBLISH from Opportunity trigger:</span>
+<span class="kw">trigger</span> OppTrigger <span class="kw">on</span> <span class="cls">Opportunity</span>(after update){
+  <span class="cls">List</span>&lt;<span class="cls">Deal_Won__e</span>&gt; events = <span class="kw">new</span> <span class="cls">List</span>&lt;<span class="cls">Deal_Won__e</span>&gt;();
+  <span class="kw">for</span>(<span class="cls">Opportunity</span> opp : Trigger.<span class="kw">new</span>){
+    <span class="kw">if</span>(opp.StageName==<span class="str">'Closed Won'</span> &amp;&amp;
+       Trigger.oldMap.get(opp.Id).StageName!=<span class="str">'Closed Won'</span>)
+      events.add(<span class="kw">new</span> <span class="cls">Deal_Won__e</span>(Opp_Id__c=opp.Id, Amount__c=opp.Amount));
+  }
+  <span class="kw">if</span>(!events.isEmpty()) <span class="cls">EventBus</span>.publish(events);
+}
+
+<span class="cmt">// 2. SUBSCRIBE via event trigger:</span>
+<span class="kw">trigger</span> DealWonSubscriber <span class="kw">on</span> <span class="cls">Deal_Won__e</span>(after insert){
+  <span class="kw">for</span>(<span class="cls">Deal_Won__e</span> ev : Trigger.<span class="kw">new</span>){
+    <span class="cls">System</span>.debug(<span class="str">'Deal won: '</span> + ev.Opp_Id__c);
+  }
+}</div>
+          <div class="info-box">✅ Platform Events run in separate transaction from publisher. Subscriber failure does NOT roll back the publisher record. Ideal for decoupled integrations.</div>
+        </div>
+      </div>
+
+      <div class="trigger-card" onclick="toggleCard(this)">
+        <div class="trigger-header">
+          <span class="trigger-badge badge-async">Async</span>
+          <span class="trigger-title">When to Use Which Async Pattern — Comparison</span>
+          <span class="trigger-obj">All</span><span class="chevron">▶</span>
+        </div>
+        <div class="trigger-body">
+          <div class="code-block"><span class="cmt">// @future     → Simple async, callouts from trigger
+//               Limits: 50/tx | primitives only | no chain | no monitor
+//
+// Queueable   → sObjects OK | chainable | monitorable | callouts
+//               Limits: 50 enqueueJob/tx | 1 child per execute()
+//
+// Batch       → 50M+ record volumes | 3-method interface
+//               Limits: 5 concurrent jobs | Stateful for aggregation
+//
+// Schedulable → Cron-based, wraps Batch or Queueable
+//
+// Platform Event → Decoupled, at-least-once, cross-system
+
+// ── Quick Decision Guide ──────────────────────────────────
+// Callout from trigger?            → @future(callout=true)
+// Pass sObjects async?             → Queueable
+// Process 500K+ records overnight? → Batch + Schedulable
+// Event-driven integration?        → Platform Events
+// Multi-step with state?           → Queueable chain</span></div>
+          <div class="info-box">📌 Senior Interview Tip: Always discuss tradeoffs — volume, governor limits, monitorability, chainability, and failure isolation.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== QUIZ TAB ===== -->
+    <div id="section-quiz" class="section">
+      <div class="filter-row" id="filter-row">
+        <span class="filter-chip on" onclick="setFilter('all',this)">All (35)</span>
+        <span class="filter-chip" onclick="setFilter('Trigger',this)">Triggers</span>
+        <span class="filter-chip" onclick="setFilter('Batch',this)">Batch</span>
+        <span class="filter-chip" onclick="setFilter('Async',this)">Async</span>
+        <span class="filter-chip" onclick="setFilter('General',this)">General</span>
+      </div>
+      <div class="quiz-meta">
+        <span class="quiz-counter" id="quiz-counter">Question 1 of 35</span>
+        <span class="quiz-score-live" id="quiz-score-live">Score: 0</span>
+      </div>
+      <div class="quiz-progress" id="quiz-progress"></div>
+      <div id="quiz-container"></div>
+    </div>
+
+    <!-- ===== CHEAT SHEET TAB ===== -->
+    <div id="section-cheat" class="section">
+      <div class="section-label">Quick Reference</div>
+
+      <div class="cheat-card">
+        <div class="cheat-title">Trigger Context Variables</div>
+        <div class="cheat-row"><span class="cheat-key"><code>Trigger.new</code></span><span class="cheat-val">New records (insert/update)</span></div>
+        <div class="cheat-row"><span class="cheat-key"><code>Trigger.old</code></span><span class="cheat-val">Old records (update/delete)</span></div>
+        <div class="cheat-row"><span class="cheat-key"><code>Trigger.newMap</code></span><span class="cheat-val">Map&lt;Id, sObj&gt; — new records</span></div>
+        <div class="cheat-row"><span class="cheat-key"><code>Trigger.oldMap</code></span><span class="cheat-val">Map&lt;Id, sObj&gt; — old records</span></div>
+        <div class="cheat-row"><span class="cheat-key"><code>Trigger.isBefore/isAfter</code></span><span class="cheat-val">true in that context</span></div>
+        <div class="cheat-row"><span class="cheat-key"><code>Trigger.size</code></span><span class="cheat-val">Number of records in trigger</span></div>
+        <div class="cheat-row"><span class="cheat-key"><code>Trigger.operationType</code></span><span class="cheat-val">BEFORE_INSERT, AFTER_UPDATE…</span></div>
+      </div>
+
+      <div class="cheat-card">
+        <div class="cheat-title">Before vs After</div>
+        <div class="cheat-row"><span class="cheat-key"><span class="chip chip-b">BEFORE</span></span><span class="cheat-val">Modify fields, no DML needed</span></div>
+        <div class="cheat-row"><span class="cheat-key"><span class="chip chip-a">AFTER</span></span><span class="cheat-val">Record has Id, use for related DML</span></div>
+        <div class="cheat-row"><span class="cheat-key">Cross-object updates</span><span class="cheat-val">Always AFTER (needs record Id)</span></div>
+        <div class="cheat-row"><span class="cheat-key">Field defaulting</span><span class="cheat-val">Always BEFORE (no DML = fast)</span></div>
+        <div class="cheat-row"><span class="cheat-key">addError()</span><span class="cheat-val">Before triggers only</span></div>
+      </div>
+
+      <div class="cheat-card">
+        <div class="cheat-title">Async Apex Comparison</div>
+        <div class="cheat-row"><span class="cheat-key"><span class="chip chip-as">@future</span></span><span class="cheat-val">Primitives only, no chaining</span></div>
+        <div class="cheat-row"><span class="cheat-key"><span class="chip chip-as">Queueable</span></span><span class="cheat-val">sObjects OK, chainable, monitored</span></div>
+        <div class="cheat-row"><span class="cheat-key"><span class="chip chip-bt">Batch</span></span><span class="cheat-val">50M rows, start/execute/finish</span></div>
+        <div class="cheat-row"><span class="cheat-key"><span class="chip chip-bt">Schedulable</span></span><span class="cheat-val">Cron-based, wraps Batch</span></div>
+        <div class="cheat-row"><span class="cheat-key">Platform Events</span><span class="cheat-val">Decoupled, at-least-once delivery</span></div>
+      </div>
+
+      <div class="cheat-card">
+        <div class="cheat-title">Governor Limits (Key Numbers)</div>
+        <div class="cheat-row"><span class="cheat-key">SOQL per transaction</span><span class="cheat-val">100</span></div>
+        <div class="cheat-row"><span class="cheat-key">DML statements per tx</span><span class="cheat-val">150</span></div>
+        <div class="cheat-row"><span class="cheat-key">Records per DML</span><span class="cheat-val">10,000</span></div>
+        <div class="cheat-row"><span class="cheat-key">@future calls per tx</span><span class="cheat-val">50</span></div>
+        <div class="cheat-row"><span class="cheat-key">Concurrent batch jobs</span><span class="cheat-val">5</span></div>
+        <div class="cheat-row"><span class="cheat-key">QueryLocator max rows</span><span class="cheat-val">50,000,000</span></div>
+        <div class="cheat-row"><span class="cheat-key">Heap (sync)</span><span class="cheat-val">6 MB</span></div>
+        <div class="cheat-row"><span class="cheat-key">CPU time (sync)</span><span class="cheat-val">10,000 ms</span></div>
+      </div>
+
+      <div class="cheat-card">
+        <div class="cheat-title">Batch Apex Template</div>
+        <div class="cheat-row"><span class="cheat-key">start(bc)</span><span class="cheat-val">Return QueryLocator or Iterable</span></div>
+        <div class="cheat-row"><span class="cheat-key">execute(bc, scope)</span><span class="cheat-val">Process chunk of records</span></div>
+        <div class="cheat-row"><span class="cheat-key">finish(bc)</span><span class="cheat-val">Email, chain, summary</span></div>
+        <div class="cheat-row"><span class="cheat-key">Database.Stateful</span><span class="cheat-val">Preserve vars across chunks</span></div>
+        <div class="cheat-row"><span class="cheat-key">Default batch size</span><span class="cheat-val">200 records/execute()</span></div>
+      </div>
+
+      <div class="cheat-card">
+        <div class="cheat-title">Common Bugs — Quick Reference</div>
+        <div class="cheat-row"><span class="cheat-key"><code>=+</code> not <code>==</code></span><span class="cheat-val">CaseTrigger origin check</span></div>
+        <div class="cheat-row"><span class="cheat-key"><code>= true</code> assignment</span><span class="cheat-val">Billing → use <code>== true</code></span></div>
+        <div class="cheat-row"><span class="cheat-key"><code>Trigge.new</code></span><span class="cheat-val">Typo → Trigger.new</span></div>
+        <div class="cheat-row"><span class="cheat-key">sObject in @future</span><span class="cheat-val">Pass Id, re-query inside</span></div>
+        <div class="cheat-row"><span class="cheat-key">DML inside loop</span><span class="cheat-val">Governor limit violation</span></div>
+        <div class="cheat-row"><span class="cheat-key">SOQL inside loop</span><span class="cheat-val">Governor limit violation</span></div>
+        <div class="cheat-row"><span class="cheat-key">executeBatch in execute()</span><span class="cheat-val">Must be in finish() only</span></div>
+      </div>
+    </div>
+
+  </div><!-- content -->
+</div><!-- app -->
+
+<script>
+const allQ = [
+  // ─── TRIGGER (14 questions) ───────────────────────────────────────────────
+  {cat:'Trigger',tag:'CaseTrigger',level:'basic',
+   q:"What is the bug in: if(c.origin =+ 'Email') ?",
+   opts:["=+ is invalid — use == for comparison","Field name 'origin' is wrong","'Email' should be capitalized","Should be a while loop"],
+   ans:0,exp:"=+ is not a comparison operator. Apex uses == for equality checks. =+ is invalid syntax and will cause a compile error."},
+  {cat:'Trigger',tag:'LeadTrigger',level:'basic',
+   q:"In the LeadTrigger, which Rating is set when LeadSource is 'Web'?",
+   opts:["Hot","Warm","Cold","None"],
+   ans:2,exp:"l.LeadSource == 'Web' → l.Rating = 'Cold'. All other sources get 'Hot' via the else branch."},
+  {cat:'Trigger',tag:'AccountTrigger',level:'basic',
+   q:"Why must the Account→Contacts trigger run AFTER insert, not before?",
+   opts:["Before triggers don't support lists","Account.Id is only available after the record is committed","Before triggers can't insert contacts","System.Today() only works after insert"],
+   ans:1,exp:"In a before trigger, the Account hasn't been saved yet so acc.Id is null. You need the Id to populate con.AccountId — that Id only exists after insert."},
+  {cat:'Trigger',tag:'Recursion',level:'senior',
+   q:"What is the purpose of a static Boolean flag like TriggerHelper.hasRun in a trigger?",
+   opts:["Skip validation rules","Prevent recursive trigger execution","Enable debug logs","Bypass field-level security"],
+   ans:1,exp:"A static Boolean resets per transaction but persists across trigger re-entrances within the same transaction. Setting it true after first run prevents infinite recursion when an update inside the trigger fires the same trigger again."},
+  {cat:'Trigger',tag:'Trigger.newMap',level:'mid',
+   q:"When is Trigger.newMap NOT available?",
+   opts:["After Update","Before Update","Before Insert","After Insert"],
+   ans:2,exp:"Trigger.newMap requires a record Id. On Before Insert, records haven't been saved yet — no Id exists. Hence newMap is unavailable."},
+  {cat:'Trigger',tag:'addError()',level:'mid',
+   q:"Which trigger context supports c.addError('message') to block a save?",
+   opts:["Only After triggers","Only Before triggers","Both Before and After","Neither"],
+   ans:1,exp:"addError() works only in Before triggers. In After triggers, the record is already saved. addError() in before context prevents DML from completing for that specific record."},
+  {cat:'Trigger',tag:'Field Change',level:'senior',
+   q:"How do you correctly detect if StageName changed during an update trigger?",
+   opts:["Trigger.isChanged('StageName')","Trigger.new.StageName != Trigger.old.StageName","Trigger.newMap.get(opp.Id).StageName != Trigger.oldMap.get(opp.Id).StageName","Use Schema.SObjectField.isModified()"],
+   ans:2,exp:"Use Trigger.newMap.get(id).StageName != Trigger.oldMap.get(id).StageName inside a loop. Trigger.new and Trigger.old are parallel lists but the map approach is cleaner and safer."},
+  {cat:'Trigger',tag:'AccountTrigger (Billing)',level:'basic',
+   q:"What is wrong with: if(acc.CopyBillingToShipping = true) ?",
+   opts:["'true' should be in quotes","= is assignment, not comparison; use ==","CopyBillingToShipping field doesn't exist","This is correct Apex syntax"],
+   ans:1,exp:"A single = is assignment in Apex. To compare boolean, use ==. This bug causes unintended behavior — the condition is always true after assignment."},
+  {cat:'Trigger',tag:'PositionTrigger',level:'mid',
+   q:"What is the logic issue when the Position trigger checks pos.MinPay != null but then overwrites it?",
+   opts:["null checks aren't supported on Currency","Check is != null but body sets defaults — contradictory","Position__c doesn't support MinPay","System.Today() cannot be in trigger"],
+   ans:1,exp:"The trigger verifies values ARE present (!=null), then immediately overwrites them. The condition should be == null (only set defaults if missing)."},
+  {cat:'Trigger',tag:'Typo Bug',level:'basic',
+   q:"Spot the bug: AccountTriggerHandler.accMethod(Trigge.new)",
+   opts:["accMethod should be static","Trigge.new is a typo — should be Trigger.new","Should use accList not Trigger.new","After triggers use Trigger.old"],
+   ans:1,exp:"'Trigge' is a typo. Correct is 'Trigger'. This causes compile error: 'Variable does not exist: Trigge'."},
+  {cat:'Trigger',tag:'Cross-Object Update',level:'mid',
+   q:"To update a related Account from a Case trigger, what MINIMUM info does the Account stub need?",
+   opts:["Name and AccountNumber","Only the Id","AccountNumber and OwnerId","Name only"],
+   ans:1,exp:"For DML update on an existing record, Apex only needs the Id. Fields you populate will be written; fields you omit remain unchanged."},
+  {cat:'Trigger',tag:'Before vs After',level:'basic',
+   q:"Which trigger context lets you modify field values WITHOUT additional DML?",
+   opts:["After Insert","After Update","Before Insert / Before Update","After Delete"],
+   ans:2,exp:"In Before triggers, Trigger.new records are in memory, not yet saved. You modify field values directly — they're saved automatically. No insert/update DML needed."},
+  {cat:'Trigger',tag:'Bulk-Safe Pattern',level:'basic',
+   q:"Why is SOQL inside a for loop a problem in a trigger?",
+   opts:["SOQL isn't allowed in triggers","Each record triggers a separate query — hitting the 100 SOQL/transaction limit quickly","Loops can't contain SOQL","SOQL in loops causes recursive triggers"],
+   ans:1,exp:"The SOQL governor limit is 100 per transaction. If a trigger fires on 200 records and does SOQL per record inside a loop, you instantly hit the limit. Collect IDs in a Set, run 1 SOQL outside the loop."},
+  {cat:'Trigger',tag:'One Trigger Pattern',level:'senior',
+   q:"What does the 'One Trigger Per Object' best practice enforce?",
+   opts:["Only 1 trigger allowed per org","One trigger per sObject, delegating logic to handler classes","Only before triggers allowed","Triggers should have no method calls"],
+   ans:1,exp:"Multiple triggers on the same object have unpredictable execution order. One trigger per object that routes to handler classes = predictable, testable, maintainable code."},
+  // ─── BATCH (7 questions) ──────────────────────────────────────────────────
+  {cat:'Batch',tag:'Batch Apex',level:'basic',
+   q:"Which 3 methods must a Batch Apex class implement?",
+   opts:["start(), run(), end()","execute(), finish(), close()","start(), execute(), finish()","query(), process(), complete()"],
+   ans:2,exp:"A Batchable class implements: start() (returns QueryLocator/Iterable), execute() (processes each chunk), and finish() (post-processing after all chunks)."},
+  {cat:'Batch',tag:'Database.Stateful',level:'mid',
+   q:"What happens to instance variables WITHOUT Database.Stateful?",
+   opts:["They persist across all execute() calls","They reset to initial value each execute() call","They're shared between batch jobs","They throw NullPointerException"],
+   ans:1,exp:"Without Stateful, each execute() gets a fresh class instance — variables reset. Use Database.Stateful to accumulate counts or data across all chunks."},
+  {cat:'Batch',tag:'Batch Size',level:'basic',
+   q:"What is the default and maximum batch size for Database.executeBatch()?",
+   opts:["Default 200, Max 2000","Default 100, Max 10000","Default 500, Max 5000","Default 50, Max 500"],
+   ans:0,exp:"Default scope is 200 records per execute(). Max is 2,000. Too small = many batches & Salesforce queue pressure. Too large = potential heap limit hits."},
+  {cat:'Batch',tag:'Chaining',level:'senior',
+   q:"Where is the CORRECT place to call Database.executeBatch() to chain two batch jobs?",
+   opts:["Inside execute()","In a trigger","In finish()","In start()"],
+   ans:2,exp:"Chain must happen in finish(). Calling executeBatch() inside execute() throws an error — you're already in an async context. finish() is the proper handoff."},
+  {cat:'Batch',tag:'Schedulable',level:'mid',
+   q:"What cron expression runs a job every day at midnight in Salesforce?",
+   opts:["0 0 0 * * ?","* * 0 * * ?","0 0 12 * * ?","0 * * 0 0 ?"],
+   ans:0,exp:"Salesforce cron: Seconds Minutes Hours Day Month Weekday. '0 0 0 * * ?' = 0 seconds, 0 minutes, 0 hours (midnight), every day, every month, any weekday."},
+  {cat:'Batch',tag:'QueryLocator',level:'mid',
+   q:"What is the SOQL row limit when using Database.getQueryLocator() in Batch?",
+   opts:["50,000","10,000","50,000,000 (50 million)","1,000,000"],
+   ans:2,exp:"Database.getQueryLocator() supports up to 50 million records. Normal SOQL is capped at 50,000. This is the primary reason Batch is used for large data volumes."},
+  {cat:'Batch',tag:'Testing Batch',level:'senior',
+   q:"How do you test Batch Apex so assertions work immediately after the batch runs?",
+   opts:["Call execute() directly in test","Test.startTest() → executeBatch() → Test.stopTest() — forces synchronous execution","Batch cannot be tested","Use @future to call the batch"],
+   ans:1,exp:"Test.startTest()/stopTest() forces async operations (batch, future, queueable) to run synchronously in tests. You can then assert results after stopTest() completes."},
+  // ─── ASYNC (8 questions) ──────────────────────────────────────────────────
+  {cat:'Async',tag:'@future',level:'basic',
+   q:"Which annotation runs a method asynchronously in Apex?",
+   opts:["@Async","@RunAsync","@future","@Background"],
+   ans:2,exp:"@future marks a static method to run in a future transaction. Must be static, return void, accept only primitives or collections of primitives."},
+  {cat:'Async',tag:'@future',level:'mid',
+   q:"Why can't you pass List<Lead> directly to a @future method?",
+   opts:["Lists are not allowed in Apex","@future methods don't support sObject parameters","sObjects may change before execution","@future only accepts Integer"],
+   ans:1,exp:"@future only accepts primitives or collections of primitives (String, Integer, Set<Id>). sObjects are not allowed. Pass IDs and re-query the records inside the method."},
+  {cat:'Async',tag:'@future Callout',level:'mid',
+   q:"What annotation allows a @future method to make HTTP callouts?",
+   opts:["@future(http=true)","@future(callout=true)","@RemoteAction","@RestResource"],
+   ans:1,exp:"@future(callout=true) is required to allow HTTP callouts. Without it, Salesforce throws: 'You have uncommitted work pending. Please commit or rollback before calling out.'"},
+  {cat:'Async',tag:'Queueable',level:'mid',
+   q:"What is the main advantage of Queueable over @future?",
+   opts:["It runs faster","Accepts sObject params, supports chaining, and is monitorable","No governor limits","Can run inside a for loop"],
+   ans:1,exp:"Queueable accepts sObjects in constructor (unlike @future), can chain jobs (System.enqueueJob inside execute()), can be monitored via AsyncApexJob, and supports callouts via Database.AllowsCallouts."},
+  {cat:'Async',tag:'Queueable Chaining',level:'senior',
+   q:"How do you chain two Queueable jobs?",
+   opts:["Call System.schedule() inside execute()","Call System.enqueueJob(new NextJob()) inside execute() of the current job","Use Database.executeBatch() inside execute()","Use @future inside execute()"],
+   ans:1,exp:"Inside execute(), call System.enqueueJob(new AnotherQueueable()). You can only enqueue ONE child job per parent execute() call — Salesforce enforces this."},
+  {cat:'Async',tag:'Platform Events',level:'senior',
+   q:"What is a key advantage of Platform Events over direct DML trigger patterns?",
+   opts:["Platform Events run synchronously","Publisher and subscriber are decoupled — subscriber failures don't roll back the publisher","Platform Events have no governor limits","Platform Events bypass security"],
+   ans:1,exp:"Platform Events run in a separate transaction from the publisher. If the subscriber trigger fails, it does NOT roll back the original save. This decoupling is ideal for integrations and event-driven architecture."},
+  {cat:'Async',tag:'Platform Events',level:'senior',
+   q:"How do you publish a Platform Event from Apex?",
+   opts:["insert new MyEvent__e(...)","EventBus.publish(new MyEvent__e(...))","Messaging.publishEvent(...)","EventBus.send(...)"],
+   ans:1,exp:"Use EventBus.publish(). You can also use insert DML, but EventBus.publish() returns SaveResult so you can check errors without throwing exceptions."},
+  {cat:'Async',tag:'Async Selection',level:'senior',
+   q:"You need to process 800,000 Leads nightly. Which pattern is BEST?",
+   opts:["@future method","Queueable chain","Schedulable + Database.Batchable","Single large trigger"],
+   ans:2,exp:"For large-volume overnight data processing, Batch Apex + Schedulable is correct. Batch handles up to 50M rows via QueryLocator, processes in safe 200-record chunks, and can be scheduled with cron. @future and Queueable would hit limits."},
+  // ─── GENERAL (6 questions) ────────────────────────────────────────────────
+  {cat:'General',tag:'Governor Limits',level:'mid',
+   q:"What is the maximum SOQL queries per synchronous Apex transaction?",
+   opts:["50","100","200","500"],
+   ans:1,exp:"Limit is 100 SOQL queries per synchronous transaction (same for async). This is why SOQL inside loops is a critical anti-pattern."},
+  {cat:'General',tag:'Governor Limits',level:'mid',
+   q:"What happens if you exceed 150 DML statements in a transaction?",
+   opts:["Salesforce silently skips remaining DML","System.LimitException is thrown and entire transaction rolls back","Only the last DML rolls back","A warning is logged"],
+   ans:1,exp:"Exceeding any governor limit throws System.LimitException. The entire transaction rolls back — no partial saves. This is why bulk-safe patterns are essential."},
+  {cat:'General',tag:'Bulk Pattern',level:'basic',
+   q:"What is the correct bulk-safe way to do DML in a trigger?",
+   opts:["Insert inside the for loop one record at a time","Collect records in a List, then do a single DML after the loop","Use SOQL inside the loop","Use @future for every record"],
+   ans:1,exp:"Calling DML inside a loop hits the 150 DML limit. Collect all records into a List, perform one DML outside the loop — this is Apex bulk-safe best practice."},
+  {cat:'General',tag:'Code Coverage',level:'mid',
+   q:"What minimum code coverage is required to deploy Apex to production?",
+   opts:["50%","60%","75%","90%"],
+   ans:2,exp:"Salesforce requires at least 75% org-wide code coverage to deploy to production. All tests must also pass. Individual classes don't each need 75% — it's an org-wide average."},
+  {cat:'General',tag:'Test Classes',level:'mid',
+   q:"What does @isTest(seeAllData=true) do and why is it discouraged?",
+   opts:["Allows test to see org data — but tests become environment-dependent and fragile","Makes test run faster","Allows DML in test classes","Required for batch tests"],
+   ans:0,exp:"@isTest(seeAllData=true) grants access to real org data in tests. It's discouraged because tests become dependent on specific org data and can fail in different environments. Best practice: create test data using Test.loadData() or factory methods."},
+  {cat:'General',tag:'Apex Design',level:'senior',
+   q:"What is the Apex trigger handler/framework pattern and why is it used?",
+   opts:["All logic goes directly in trigger for simplicity","Triggers should be thin — route to handler classes for logic separation, testability, and maintainability","Logic should be in formula fields","Only use workflows, not triggers"],
+   ans:1,exp:"Thin trigger pattern: trigger only routes (e.g., 'if before insert, call Handler.onBeforeInsert()'). Logic lives in handler/service classes which can be unit-tested independently, reused, and maintained by teams without touching trigger files."}
+];
+
+let filteredQ = [...allQ];
+let current = 0, score = 0, answered = false, results = [];
+
+function setFilter(cat, el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  filteredQ = cat === 'all' ? [...allQ] : allQ.filter(q => q.cat === cat);
+  current = 0; score = 0; answered = false; results = [];
+  renderQuestion();
+}
+
+function buildProgress() {
+  const p = document.getElementById('quiz-progress');
+  p.innerHTML = filteredQ.map((_, i) => {
+    let cls = 'quiz-dot';
+    if (i < current) cls += results[i] ? ' done-c' : ' done-w';
+    else if (i === current) cls += ' current';
+    return '<div class="' + cls + '"></div>';
+  }).join('');
+  document.getElementById('quiz-counter').textContent =
+    current < filteredQ.length ? 'Question ' + (current+1) + ' of ' + filteredQ.length : 'Completed!';
+  document.getElementById('quiz-score-live').textContent = 'Score: ' + score;
+}
+
+function levelBadge(l) {
+  var map = {basic:'🟢 Basic', mid:'🟡 Mid-Level', senior:'🔴 Senior (10+ YOE)'};
+  var cls = {basic:'level-basic', mid:'level-mid', senior:'level-senior'};
+  return '<span class="quiz-level ' + cls[l] + '">' + map[l] + '</span>';
+}
+
+function renderQuestion() {
+  buildProgress();
+  if (current >= filteredQ.length) {
+    var pct = Math.round(score / filteredQ.length * 100);
+    var msg = pct >= 85 ? '🚀 Exceptional! You think like a Salesforce Architect.'
+            : pct >= 70 ? '💪 Strong! Review senior-level gaps.'
+            : pct >= 50 ? '📚 Good start. Focus on Batch & Async patterns.'
+            : '🔄 Keep practicing — revisit the code tabs!';
+    document.getElementById('quiz-container').innerHTML =
+      '<div class="score-card">' +
+      '<div class="score-num">' + score + '/' + filteredQ.length + '</div>' +
+      '<div class="score-label">' + pct + '% Score</div>' +
+      '<div class="score-breakdown">' +
+        '<div class="score-stat">✅ Correct: ' + score + '</div>' +
+        '<div class="score-stat">❌ Wrong: ' + (filteredQ.length-score) + '</div>' +
+      '</div>' +
+      '<div class="score-msg">' + msg + '</div>' +
+      '<button class="retry-btn" onclick="restartQuiz()">Try Again 🔄</button>' +
+      '</div>';
+    return;
+  }
+  answered = false;
+  var q = filteredQ[current];
+  var opts = q.opts.map(function(o, i) {
+    return '<button class="option-btn" id="opt' + i + '" onclick="selectAnswer(' + i + ')">' + o + '</button>';
+  }).join('');
+  document.getElementById('quiz-container').innerHTML =
+    '<div class="quiz-card">' +
+    '<div><span class="quiz-tag">' + q.tag + '</span>' + levelBadge(q.level) + '</div>' +
+    '<div class="quiz-q">Q' + (current+1) + '. ' + q.q + '</div>' +
+    opts +
+    '<div class="explanation" id="explanation">💡 ' + q.exp + '</div>' +
+    '<button class="next-btn" id="next-btn" onclick="nextQ()">' +
+    (current < filteredQ.length - 1 ? 'Next Question →' : 'See Results →') +
+    '</button></div>';
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  var q = filteredQ[current];
+  for (var j = 0; j < q.opts.length; j++) {
+    var btn = document.getElementById('opt' + j);
+    btn.disabled = true;
+    if (j === q.ans) btn.classList.add('correct');
+    else if (j === i && i !== q.ans) btn.classList.add('wrong');
+  }
+  var correct = (i === q.ans);
+  if (correct) score++;
+  results[current] = correct;
+  document.getElementById('explanation').classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+  buildProgress();
+}
+
+function nextQ() { current++; renderQuestion(); }
+function restartQuiz() { current = 0; score = 0; answered = false; results = []; renderQuestion(); }
+
+function switchTab(tab) {
+  var ids = ['triggers','batch','async','quiz','cheat'];
+  document.querySelectorAll('.tab').forEach(function(t, i) {
+    t.classList.toggle('active', ids[i] === tab);
+  });
+  document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('section-' + tab).classList.add('active');
+  if (tab === 'quiz') renderQuestion();
+}
+
+function toggleCard(el) { el.classList.toggle('open'); }
+
+renderQuestion();
+</script>
+</body>
+</html>
